@@ -867,7 +867,7 @@ fetch_degrees_sis <- function(sems = f13:su25, add_program_info = TRUE) {
   degrees <- sis_tbl_degree() |>
     filter_sems_sis({{sems}}, include_summer = TRUE) |>
     collect_sis() |>
-    rename(ProgCode = ProgramCd, ProgName = ProgramName)
+    dplyr::rename(ProgCode = ProgramCd, ProgName = ProgramName)
 
   if(add_program_info) {
     prog_info <- fetch_programInfo_sis()

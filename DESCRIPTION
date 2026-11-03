@@ -12,11 +12,21 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports: 
     cli,
+    DBI,
+    dbplyr,
+    dplyr,
     ggplot2,
     glue,
+    lubridate,
+    odbc,
+    openxlsx,
     purrr,
+    readr,
+    readxl,
     rlang,
+    rstudioapi,
     stringr,
+    tibble,
     vctrs,
     zeallot
 URL: https://github.com/cahillmj/iehelpr
