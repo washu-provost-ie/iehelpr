@@ -7,25 +7,25 @@
 \alias{dups_keep_most_complete}
 \title{Filter Duplicate Values}
 \usage{
-dups_keep_min(.data, order_by, id_col = "StudentID", with_ties = TRUE)
+dups_keep_min(.data, id_cols = "StudentID", order_by, with_ties = TRUE)
 
-dups_keep_max(.data, order_by, id_col = "StudentID", with_ties = TRUE)
+dups_keep_max(.data, id_cols = "StudentID", order_by, with_ties = TRUE)
 
 dups_keep_most_complete(
   .data,
-  .cols = everything(),
-  id_col = "StudentID",
+  id_cols = "StudentID",
+  cols = everything(),
   with_ties = TRUE
 )
 }
 \arguments{
 \item{.data}{A tibble or data frame}
 
-\item{order_by}{column name as a string or symbol. The column to use as the basis for filtering}
+\item{id_cols}{tidyselect. The combination of columns used to identify duplicate records. "StudentID" by default,
+this Will often be a single column. It could also be a combination of multiple columns (e.g., c(StudentID, Semester)
+in cases where a student might appear multiple times overall but should only appear once per semester).}
 
-\item{id_col}{tidyselect. The combination of columns used to identify duplicate records. Will often be a single
-column (e.g. "Student ID"), but could also be a combination (e.g., c(StudentID, Semester) in cases where a student
-might appear multiple times overall but should only appear once per semester).}
+\item{order_by}{column name as a string or symbol. The column to use as the basis for filtering}
 
 \item{with_ties}{logical flag. Should all rows matching the min or max be kept? If \code{TRUE} (the default),
 duplicate records may remain if multiple rows match the min/max. If \code{FALSE}, only a single row will be kept for

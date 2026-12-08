@@ -34,3 +34,6 @@ duplicate values if there is a single id column, and a data frame of all unique 
 there are multiple id columns. \code{dups_rows()} returns a vector of all rows that contain a duplicate.
 \code{assert_no_duplicates()} immediatesly throws an error if any duplicates are detected.
 }
+\details{
+See \link{dups_keep} for functions that facilitate removing duplicate rows
+}
