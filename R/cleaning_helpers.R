@@ -165,3 +165,57 @@ inner_join2 <- function(x, y, by = NULL, .before = NULL, .after = NULL, copy = F
   join2(x, y, by = {{by}}, .before = {{.before}}, .after = {{.after}}, copy = copy, suffix = suffix,
         ..., keep = keep, join_fn = dplyr::inner_join)
 }
+
+
+#' Mutate Rowwise
+#'
+#' A wrapper for [dplyr::mutate()] that ensures all calculations are done rowwise. This avoids inadvertent
+#' summarizing across rows that can happen when using `mutate()` with `mean()`, `sum()`, and other summarizing
+#' functions.
+#'
+#' @inheritParams dplyr::mutate
+#'
+#' @returns
+#' @export
+mutate_rowwise <- function(.data, ..., .keep = c("all", "used", "unused", "none"), .before = NULL, .after = NULL) {
+  out <- .data |>
+    dplyr::rowwise() |>
+    dplyr::mutate(..., .keep = .keep, .before = {{.before}}, .after = {{.after}}) |>
+    dplyr::ungroup()
+
+  return(out)
+}
+
+
+#' Compute Rowwise Completion Metrics
+#'
+#' Add completion metrics to a data frame or tibble. Given `.cols`, a tidyselect expression selecting the columns to
+#' be considered in the completion metrics, this function adds three new columns:
+#' * .ncols - the number of columns selected by `.cols` (by default this is all columns in `.data`)
+#' * .missing_count - the number of `NA` values in the selected columns
+#' * .completion_prop - the proportion of completed (non-NA) columns among the selected columns
+#'
+#' @param .data a tibble
+#' @param .cols tidyselect expression - the columns on which completion should be computed. By default this is all
+#' columns in .data
+#' @inheritParams dplyr::mutate .before .after
+#'
+#' @returns A tibble. `.data` with the completion metrics appended
+#' @export
+compute_completion_rowwise <- function(.data, .cols = everything(), .before = NULL, .after = NULL) {
+  .cols <- rlang::enquo(.cols) |>
+    eval_select_names(data = .data)
+
+  .ncols <- length(.cols)
+
+  out <- .data |>
+    mutate_rowwise(
+      .missing_count = sum(is.na(pick(!!!.cols))),
+      .before = {{.before}},
+      .after = {{.after}}
+    ) |>
+    mutate(.ncols = .ncols, .before = .missing_count) |>
+    mutate(.completion_prop = round(1 - (.missing_count / .ncols), digits = 2), .after = .missing_count)
+
+  return(out)
+}

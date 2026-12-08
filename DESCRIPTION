@@ -31,5 +31,4 @@ Imports:
     zeallot
 URL: https://github.com/cahillmj/iehelpr
 BugReports: https://github.com/cahillmj/iehelpr/issues
-Config/roxygen2/version: 8.0.0
-RoxygenNote: 8.0.0
+Config/roxygen2/version: 8.1.1

@@ -12,7 +12,8 @@ get_levels_string <- function(x, exclude_num = TRUE, max_levels = 10) {
     return("<NA>")
   }
 
-  lvls <- ifelse(is.factor(x), levels(x), sort(unique(x)))
+  if(is.factor(x)) lvls <- levels(x)
+  else lvls <- sort(unique(x))
 
   lvls_str <- lvls |>
     purrr::map_chr(.f = deparse1) |>

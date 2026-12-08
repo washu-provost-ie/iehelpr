@@ -160,3 +160,14 @@ test_that("is_characterish works", {
   expect_false(is_characterish(NULL))
 })
 
+test_that("ensure_prefix and ensure_suffix work", {
+  expect_equal(ensure_prefix(c("foo_a", "b", "foo_c", "d"), prefix = "foo"), c("foo_a", "foo_b", "foo_c", "foo_d"))
+  expect_equal(ensure_prefix(c("foo_a", "b", "foo_c", "d"), prefix = "foo_"), c("foo_a", "foo_b", "foo_c", "foo_d"))
+  expect_equal(ensure_prefix(c("foo_a", "b", "foo_c", "d"), prefix = "foo", sep = "."), c("foo.foo_a", "foo.b", "foo.foo_c", "foo.d"))
+
+  expect_equal(ensure_suffix(c("a_foo", "b", "c_foo", "d"), suffix = "foo"), c("a_foo", "b_foo", "c_foo", "d_foo"))
+  expect_equal(ensure_suffix(c("a_foo", "b", "c_foo", "d"), suffix = "_foo"), c("a_foo", "b_foo", "c_foo", "d_foo"))
+  expect_equal(ensure_suffix(c("a_foo", "b", "c_foo", "d"), suffix = "foo", sep = "."), c("a_foo.foo", "b.foo", "c_foo.foo", "d.foo"))
+})
+
+

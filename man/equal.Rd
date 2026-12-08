@@ -20,7 +20,7 @@ TRUE or FALSE
 }
 \description{
 \code{identical()} is very strict, requiring all classes and attributes to the exactly the same. \code{equal()} is a
-slightly more lenient version that first attempts the two objects to a common \link[vctrs:vctrs]{vctrs} ptype before testing
+slightly more lenient version that first attempts coerce the two objects to a common \link[vctrs:vctrs]{vctrs} ptype before testing
 whether they are identical. \verb{\%is\%} is just a convenient inline version of \code{equal()} and \verb{\%not\%} a convenient
 negation of `\%is\%``
 }

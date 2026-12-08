@@ -1,7 +1,7 @@
 #' More Lenient version of `identical()`
 #'
 #' `identical()` is very strict, requiring all classes and attributes to the exactly the same. `equal()` is a
-#' slightly more lenient version that first attempts the two objects to a common [vctrs] ptype before testing
+#' slightly more lenient version that first attempts coerce the two objects to a common [vctrs] ptype before testing
 #' whether they are identical. `%is%` is just a convenient inline version of `equal()` and `%not%` a convenient
 #' negation of `%is%``
 #'
@@ -362,13 +362,38 @@ is_characterish  <- function(x) {
 }
 
 
+#' Ensure Elements have a Certain Prefix or Suffix
+#'
+#' Given a vector and prefix/suffix, these functions add the given prefix/suffix to any items
+#' that are missing them. To consider the prefix/suffix to be present, the specified `sep` character
+#' e.g., ("_", ".") must also be present, separating the prefix/suffix from the core text
+#'
+#' @param x a character vector
+#' @param prefix,suffix a string. If `sep` is included at the end of prefix or beginning of suffix, it is ignored
+#' @param sep a character or string separating the prefix/suffix from the core text
+#'
+#' @returns a character vector
+#' @export
+ensure_prefix <- function(x, prefix, sep = "_") {
+  # if `sep` was included as part of the prefix, remove it
+  sep_pattern <- paste0("\\", sep, "$")
+  prefix <- stringr::str_remove_all(prefix, pattern = sep_pattern)
 
+  pattern <- paste0("^", prefix, "\\", sep)
+  has_prefix <- stringr::str_detect(x, pattern = pattern)
+  x[!has_prefix] <- paste0(prefix, sep, x[!has_prefix])
+  return(x)
+}
 
+#' @rdname ensure_prefix
+#' @export
+ensure_suffix <- function(x, suffix, sep = "_") {
+  # if `sep` was included as part of the suffix, remove it
+  sep_pattern <- paste0("^\\", sep)
+  suffix <- stringr::str_remove_all(suffix, pattern = sep_pattern)
 
-
-
-
-
-
-
-
+  pattern <- paste0("\\", sep, suffix, "$")
+  has_suffix <- stringr::str_detect(x, pattern = pattern)
+  x[!has_suffix] <- paste0(x[!has_suffix], sep, suffix)
+  return(x)
+}

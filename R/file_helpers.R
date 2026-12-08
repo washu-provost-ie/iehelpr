@@ -1,10 +1,55 @@
-#' Set Working Directory to Wherever the Current Script is
+#' Convenient wrappers for `setwd()`
 #'
-#' @returns no return, changes working directory
+#' `go()` changes the working directory to a child directory (if there is exactly one
+#' child directory that regex-matches `pattern`). It's just a convenient way to save
+#' typing, expecially when dealing with long directory names. This function will ignore
+#' ".", "..", and "\", so use `setwd()` if you need to do anything other than navigate to
+#' a child directory. The other `go_` functionsare convenient ways to perform common navigation:
+#' * `go_up()` navigates up one level (to the parent)
+#' * `go_away()` navigates to the user's home directory
+#' * `go_cur_file()` when run inside a script navigates to that script's directory
+#' * `go_source_pane()` navigates to the directory of the script that's active in the source pane.
+#'
+#' @param child a regex pattern that matches the name of exactly one child directory in
+#' the current working directory.
+#'
+#' @export
+go <- function(child) {
+  path <- iehelpr::hook_path(child)
+  setwd(path)
+}
+
+#' @rdname go
+#' @export
+go_up <- function() {
+  setwd("..")
+}
+
+#' @rdname go
+#' @export
+go_away <- function() {
+  setwd("~")
+}
+
+#' @rdname go
 #' @export
 go_cur_file <- function() {
   setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
 }
+
+#' @rdname go
+#' @export
+go_source_pane <- function() {
+  src <- rstudioapi::getSourceEditorContext()
+
+  if(is.null(src)) {
+    cli::cli_abort("No file is open in the source editor")
+  }
+
+  src_dir <- dirname(src$path)
+  setwd(src_dir)
+}
+
 
 #' Return normalized path
 #'
@@ -93,10 +138,8 @@ is_user_root <- function(path) {
 
 ### HELPER
 is_analysis_root <- function(path = ".") {
-  subdirs <- dir(path)
-  analysis_dirs <- c("01 Raw Data", "02 Cleaning Scripts", "03 Cleaned Data", "04 Analysis")
-
-  is_root <- all(analysis_dirs %in% subdirs)
+  files <- dir(path, all.files = TRUE)
+  is_root <- ".analysis" %in% files
   return(is_root)
 }
 
@@ -265,7 +308,7 @@ ensure_csv <- \(file) ensure_extension(file, ext = ".csv")
 
 # HELPER
 get_path_template <- function(template_name) {
-  template_dir <- Sys.getenv("TEMPLATE_DIR")
+  template_dir <- Sys.getenv("PATH_TEMPLATES")
   hook_path(template_name, dir_path = template_dir)
 }
 
@@ -284,7 +327,7 @@ NULL
 #' @rdname template_helpers
 #' @export
 peek_templates <- function() {
-  template_dir <- Sys.getenv("TEMPLATE_DIR")
+  template_dir <- Sys.getenv("PATH_TEMPLATES")
   dir(template_dir)
 }
 
@@ -403,9 +446,11 @@ edit_helper <- function(name) {
 
 #' Set up Analysis Directories with a Standard File Structure
 #'
-#' These functions populate directories with a standardized "analysis structure". `add_analysis_skeleton()`
-#' adds this structure to an existing directory, and `dir_add_analyses()` creates new directories with this
-#' structure. The standardized "analysis structure" includes the following sub-directories:
+#' `add_.analysis()` turns a directory into an "analysis directory" by adding a ".analysis" file. This is just
+#' an empty file that signals that the directory containing it is the "home directory" of an analysis.
+#' `add_analysis_skeleton()` and `dir_add_analyses()` populate directories with a standardized "analysis structure".
+#' `add_analysis_skeleton()` adds this structure to an existing directory, and `dir_add_analyses()` creates new
+#' directories with this structure. The standardized "analysis structure" includes the following sub-directories:
 #' * 01 Raw Data
 #' * 02 Cleaning Scripts
 #' * 03 Cleaned Data
@@ -413,12 +458,23 @@ edit_helper <- function(name) {
 #' * 04 Analysis
 #'    * Analysis Scripts
 #' * 05 Documentation
+#' .analysis (this may be invisible)
 #'
 #' @param dir a path - the location of the directory that will be populated with the analysis structure
 #' @param parent_dir a path - the location of the directory that will contain the new analysis directory/directories
 #' @param ... names of new analysis directories to add, as a character vector or individual string arguments
 #'
-#' @returns No return value, adds directories to the file system
+#' @returns No return value, updates the file system
+#' @name add_analysis
+NULL
+
+#' @rdname add_analysis
+#' @export
+add_.analysis <- function(dir = ".") {
+  file.create(file_path(dir, ".analysis"))
+}
+
+#' @rdname add_analysis
 #' @export
 add_analysis_skeleton <- function(dir = ".") {
   analysis_dirs <- c("01 Raw Data", "02 Cleaning Scripts", "03 Cleaned Data", "04 Analysis", "05 Documentation")
@@ -430,9 +486,10 @@ add_analysis_skeleton <- function(dir = ".") {
 
   dir.create(file_path(dir, "03 Cleaned Data", "rds Versions"))
   dir.create(file_path(dir, "04 Analysis", "Analysis Scripts"))
+  add_.analysis(dir)
 }
 
-#' @rdname add_analysis_skeleton
+#' @rdname add_analysis
 #' @export
 dir_add_analyses <- function(..., parent_dir = ".") {
   dirs <- dots_chr(...)
@@ -442,6 +499,57 @@ dir_add_analyses <- function(..., parent_dir = ".") {
     dir.create(new_dir_path)
     add_analysis_skeleton(dir = new_dir_path)
   })
+}
+
+
+
+#' Safe file opening
+#'
+#' Wrapper for [file.edit()] that first checks that the file exists. This prevents you
+#' from accidentally creating and opening a new file to due to a typo, etc.
+#'
+#' @param path A string - the path of the file to open for editing
+#'
+#' @export
+file_open <- function(path) {
+  if(!file.exists(path)) {
+    cli::cli_abort("The file {.path {path}} does not exist.")
+  }
+
+  file.edit(path)
+  return(TRUE)
+}
+
+
+#' Safely add a file
+#'
+#' `file_add()` is a wrapper for `file.create()` that throws an error if the file already exists,
+#' by default opens the new file for editing, and optionally can use a template rather than creating
+#' an empty file.
+#'
+#' @param path a string - path of the new file or directory to create
+#' @param open A logical flag - should the created file automatically be opened for editing?
+#' @param template_path a string - path to a template file to copy when creating the new file.
+#' If `NULL` (the default), the new file will be empty.
+#' @param setwd a logical flag - should the working directory be changed to the newly created directory?
+#'
+#' @export
+file_add <- function(path, open = TRUE, template_path = NULL) {
+  if(file.exists(path)) {
+    cli::cli_abort("The file {.path {path}} already exists.")
+  }
+
+  if(is.null(template_path)) {
+    file.create(path)
+  } else {
+    file.copy(from = template_path, to = path)
+  }
+
+  if(open) {
+    file.edit(path)
+  }
+
+  return(TRUE)
 }
 
 

@@ -77,3 +77,46 @@ test_that("left_join2 and inner_join2 work", {
                )
   )
 })
+
+test_that("mutate_rowwise works", {
+  library(dplyr)
+
+  x <- tibble::tibble(a = c(7, 1, NA, 8, NA), b = c(NA, NA, 3, 5, 7), c = c(NA, 0, NA, 3, 4), d = c(3, 5, 8, NA, 6), e = c(8, NA, NA, 2, 6), f = c(4, NA, 7, NA, 9))
+
+  expect_equal(
+    mutate_rowwise(x, foo = sum(c_across(b:d), na.rm = TRUE)),
+    mutate(x, foo = c(3, 5, 11, 8, 17))
+  )
+
+  expect_equal(
+    mutate_rowwise(x, foo = sum(is.na(c_across(everything())))),
+    mutate(x, foo = c(2, 3, 3, 2, 1))
+  )
+
+  expect_equal(
+    mutate_rowwise(x, foo = sum(is.na(c_across(b:d)))),
+    mutate(x, foo = c(2, 1, 1, 1, 0))
+  )
+})
+
+test_that("compute_completion_rowwise works", {
+  library(dplyr)
+
+  x <- tibble::tibble(a = c("foo", "bar", NA, "baz", NA), b = c(NA, NA, 3, 5, 7), c = c(NA, 0, NA, 3, 4),
+                      d = c(3, 5, 8, NA, 6), e = c(8, NA, NA, 2, 6), f = c(4, NA, 7, NA, 9))
+
+  expect_equal(
+    compute_completion_rowwise(x),
+    mutate(x, .ncols = 6, .missing_count = c(2, 3, 3, 2, 1), .completion_prop = c(.67, .5, .5, .67, .83))
+  )
+
+  expect_equal(
+    compute_completion_rowwise(x, .cols = b:d),
+    mutate(x, .ncols = 3, .missing_count = c(2, 1, 1, 1, 0), .completion_prop = c(.33, .67, .67, .67, 1))
+  )
+
+  expect_equal(
+    compute_completion_rowwise(x, .cols = b:d, .after = b),
+    mutate(x, .ncols = 3, .missing_count = c(2, 1, 1, 1, 0), .completion_prop = c(.33, .67, .67, .67, 1), .after = b)
+  )
+})
