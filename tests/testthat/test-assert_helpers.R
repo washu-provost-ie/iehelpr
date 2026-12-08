@@ -25,3 +25,20 @@ test_that("assert_scalar_ functions work", {
   expect_error(fn_scalar_chr(c("a", "b")), "foo.*must be a single string")
   expect_error(fn_scalar_chr(1),           "foo.*must be a single string")
 })
+
+test_that("common assert_ helpers work", {
+  expect_true(assert_identical(1,  target = 1))
+  expect_error(assert_identical(1, target = 1L), "not identical")
+
+  expect_true(assert_equal(1,  target = 1L))
+  expect_error(assert_equal(1, target = "1"), "not equal")
+
+  expect_true(assert_true(1L %in% 1:2))
+  expect_error(assert_true(3L %in% 1:2), "not.*TRUE")
+
+  expect_true(assert_false(3L %in% 1:2))
+  expect_error(assert_false(1L %in% 1:2), "not.*FALSE")
+
+  expect_true(assert_nonnull(0))
+  expect_error(assert_nonnull(NULL), "is.*NULL")
+})
