@@ -171,3 +171,24 @@ test_that("ensure_prefix and ensure_suffix work", {
 })
 
 
+test_that("ifelse1 returns yes when test is TRUE and no when test is FALSE", {
+  expect_equal(ifelse1(TRUE,  "yes", "no"), "yes")
+  expect_equal(ifelse1(FALSE, "yes", "no"), "no")
+})
+
+test_that("ifelse1 returns yes and no unchanged, whatever their type or length", {
+  expect_equal(ifelse1(TRUE, 1:3, letters), 1:3)
+  expect_equal(ifelse1(FALSE, 1:3, letters), letters)
+  expect_equal(ifelse1(TRUE, list(a = 1, b = "x"), NULL), list(a = 1, b = "x"))
+  expect_null(ifelse1(FALSE, 1, NULL))
+  expect_identical(ifelse1(TRUE, mean, median), mean)
+  expect_identical(ifelse1(FALSE, rlang::sym("a"), rlang::sym("b")), rlang::sym("b"))
+})
+
+test_that("ifelse1 errors unless test is a single TRUE or FALSE", {
+  expect_error(ifelse1(NA, "yes", "no"),             "test.*must be.*TRUE.*or.*FALSE")
+  expect_error(ifelse1(c(TRUE, FALSE), "yes", "no"), "test.*must be.*TRUE.*or.*FALSE")
+  expect_error(ifelse1(logical(0), "yes", "no"),     "test.*must be.*TRUE.*or.*FALSE")
+  expect_error(ifelse1(1, "yes", "no"),              "test.*must be.*TRUE.*or.*FALSE")
+  expect_error(ifelse1("TRUE", "yes", "no"),         "test.*must be.*TRUE.*or.*FALSE")
+})

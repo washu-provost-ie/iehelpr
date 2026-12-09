@@ -17,10 +17,14 @@ include a valid 2-digit or 4-digit year.}
 
 \item{is_2000}{Should all dates be assumed to start with "20"? If \code{FALSE}, then all inputs
 will need to include 4-digit years}
+
+\item{to_sis}{For \code{extract_term()}, \code{TRUE} or \code{FALSE} - should terms use SIS codes ("FL", "SP", "SU")
+instead of "Fall", "Spring" and "Summer"? \code{FALSE} by default.}
 }
 \value{
 For \code{extract_year()}, an integer vector of 4-digit years. For \code{extract_term()} a
-character vector with only the values "Fall", "Spring" and "Summer"
+character vector with only the values "Fall", "Spring" and "Summer" (or "FL", "SP" and "SU" when
+\code{to_sis} is \code{TRUE})
 }
 \description{
 Given a vector of semesters (e.g., "Fall 2020", "Spring 2023", "FL25), \code{extract_year()} and

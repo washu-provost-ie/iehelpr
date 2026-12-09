@@ -54,8 +54,10 @@ eval_select2 <- function(expr, data, env = rlang::caller_env(), translate = TRUE
 #' use [select_names()] and [select_syms()]
 #'
 #' @inheritParams tidyselect::eval_select
+#' @inheritParams eval_select2
 #'
-#' @returns
+#' @returns The selected column names: a character vector for `eval_select_names()`, a list of symbols for
+#' `eval_select_syms()`. Empty if nothing is selected.
 #' @export
 eval_select_names <- function(expr, data, env = rlang::caller_env(), translate = TRUE, error_call = rlang::caller_env()) {
   cols <- eval_select2(expr = expr, data = data, env = env, translate = translate, error_call = error_call)
@@ -81,8 +83,11 @@ eval_select_syms <- function(expr, data, env = rlang::caller_env(), translate = 
 #' updates to dots, and then include `!!!dots` as an argument to `select_names()` or `select_syms()`
 #'
 #' @inheritParams dplyr::select
+#' @param .translate a logical flag. Should tidyselect shortcuts (e.g. `..foo..`) be translated? `TRUE` by
+#' default. See [tidyselect_translate()].
 #'
-#' @returns
+#' @returns The selected column names: a character vector for `select_names()`, a list of symbols for
+#' `select_syms()`. Empty if nothing is selected.
 #' @export
 select_names <- function(.data, ..., .translate = TRUE) {
   dots <- rlang::enquos(...)

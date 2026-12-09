@@ -47,6 +47,10 @@ variables and columns created by \code{...} are kept.
 should appear (the default is to add to the right hand side). See
 \code{\link[dplyr:relocate]{relocate()}} for more details.}
 }
+\value{
+A tibble: \code{.data} with the new or modified columns. The result is always ungrouped, even if \code{.data}
+was grouped.
+}
 \description{
 A wrapper for \code{\link[dplyr:mutate]{dplyr::mutate()}} that ensures all calculations are done rowwise. This avoids inadvertent
 summarizing across rows that can happen when using \code{mutate()} with \code{mean()}, \code{sum()}, and other summarizing

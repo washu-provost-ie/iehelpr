@@ -1,10 +1,15 @@
 Package: iehelpr
-Title: What the Package Does (One Line, Title Case)
+Title: Toolkit for WashU Institutional Effectiveness
 Version: 0.0.0.9000
 Authors@R: 
-    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"))
-Description: What the package does (one paragraph).
+    person("Mike", "Cahill", "", "cahillmj@wustl.edu", role = c("aut", "cre"))
+Description: 
+  Includes functions that facilitate common data tasks. Some of these are 
+  general-purpose tools useful for all data work, and some are specific to 
+  accessing and using WashU data sources commonly used in IE work.
 License: MIT + file LICENSE
+Depends:
+    R (>= 4.6)
 Suggests: 
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
@@ -17,6 +22,7 @@ Imports:
     dplyr,
     ggplot2,
     glue,
+    janitor,
     lubridate,
     odbc,
     openxlsx,
@@ -27,8 +33,9 @@ Imports:
     rstudioapi,
     stringr,
     tibble,
+    tidyselect,
     vctrs,
     zeallot
-URL: https://github.com/cahillmj/iehelpr
-BugReports: https://github.com/cahillmj/iehelpr/issues
+URL: https://github.com/washu-provost-ie/iehelpr
+BugReports: https://github.com/washu-provost-ie/iehelpr/issues
 Config/roxygen2/version: 8.1.1

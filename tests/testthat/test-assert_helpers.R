@@ -26,6 +26,28 @@ test_that("assert_scalar_ functions work", {
   expect_error(fn_scalar_chr(1),           "foo.*must be a single string")
 })
 
+test_that("assert_flag accepts TRUE and FALSE", {
+  expect_true(assert_flag(TRUE))
+  expect_true(assert_flag(FALSE))
+})
+
+test_that("assert_flag errors on anything other than a single TRUE or FALSE", {
+  fn_flag <- function(foo) {
+    assert_flag(foo)
+  }
+
+  expect_error(fn_flag(NA),             "foo.*must be.*TRUE.*or.*FALSE")
+  expect_error(fn_flag(c(TRUE, FALSE)), "foo.*must be.*TRUE.*or.*FALSE")
+  expect_error(fn_flag(logical(0)),     "foo.*must be.*TRUE.*or.*FALSE")
+  expect_error(fn_flag(NULL),           "foo.*must be.*TRUE.*or.*FALSE")
+  expect_error(fn_flag(1),              "foo.*must be.*TRUE.*or.*FALSE")
+  expect_error(fn_flag("TRUE"),         "foo.*must be.*TRUE.*or.*FALSE")
+})
+
+test_that("assert_flag uses x_arg in the error message", {
+  expect_error(assert_flag(NA, x_arg = "my_flag"), "my_flag.*must be")
+})
+
 test_that("common assert_ helpers work", {
   expect_true(assert_identical(1,  target = 1))
   expect_error(assert_identical(1, target = 1L), "not identical")

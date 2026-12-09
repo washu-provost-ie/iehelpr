@@ -18,6 +18,13 @@ more details.}
 expressions separated by commas. Variable names can be used as if they
 were positions in the data frame, so expressions like \code{x:y} can
 be used to select a range of variables.}
+
+\item{.translate}{a logical flag. Should tidyselect shortcuts (e.g. \code{..foo..}) be translated? \code{TRUE} by
+default. See \code{\link[=tidyselect_translate]{tidyselect_translate()}}.}
+}
+\value{
+The selected column names: a character vector for \code{select_names()}, a list of symbols for
+\code{select_syms()}. Empty if nothing is selected.
 }
 \description{
 Wrappers for \code{dplyr::select()} that return only the names of selected columns. \code{select_names()}

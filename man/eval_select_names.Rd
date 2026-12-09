@@ -32,10 +32,18 @@ implementations.}
 \item{env}{The environment in which to evaluate \code{expr}. Discarded
 if \code{expr} is a \link[rlang:enquo]{quosure}.}
 
+\item{translate}{a logical flag.  Should shortcuts be translated? By default this is \code{TRUE}. This
+argument allows you to build parent functions that also have a \code{translate} argument, allowing you
+to toggle the translation off when necessary.}
+
 \item{error_call}{The execution environment of a currently
 running function, e.g. \code{caller_env()}. The function will be
 mentioned in error messages as the source of the error. See the
 \code{call} argument of \code{\link[rlang:abort]{abort()}} for more information.}
+}
+\value{
+The selected column names: a character vector for \code{eval_select_names()}, a list of symbols for
+\code{eval_select_syms()}. Empty if nothing is selected.
 }
 \description{
 Wrappers around \code{\link[tidyselect:eval_select]{tidyselect::eval_select()}} that return the selected column names as a character vector

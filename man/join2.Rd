@@ -28,8 +28,7 @@ left_join2(
   copy = FALSE,
   suffix = c(".x", ".y"),
   ...,
-  keep = NULL,
-  join_fn = dplyr::left_join
+  keep = NULL
 )
 
 inner_join2(
@@ -41,8 +40,7 @@ inner_join2(
   copy = FALSE,
   suffix = c(".x", ".y"),
   ...,
-  keep = NULL,
-  join_fn = dplyr::left_join
+  keep = NULL
 )
 }
 \arguments{
@@ -105,6 +103,9 @@ the data in key columns corresponding to rows that only exist in \code{y} are
 merged into the key columns from \code{x}. Can't be used when joining on
 inequality conditions.
 }}
+
+\item{join_fn}{For \code{join2()}, the dplyr join function to use, e.g. \code{\link[dplyr:left_join]{dplyr::left_join()}} (the default) or
+\code{\link[dplyr:inner_join]{dplyr::inner_join()}}. \code{left_join2()} and \code{inner_join2()} set this for you.}
 }
 \value{
 A tibble

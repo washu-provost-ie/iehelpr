@@ -7,7 +7,7 @@
 is_setdiff(x, y)
 }
 \arguments{
-\item{x, }{y vectors}
+\item{x, y}{vectors}
 }
 \value{
 TRUE or FALSE

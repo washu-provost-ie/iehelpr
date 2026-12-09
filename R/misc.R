@@ -174,7 +174,7 @@ as_fct <- function(x, levels = NULL) {
 #'
 #' Test whether there is a setdiff. Returns `TRUE` if `x` has any items that are not in `y`
 #'
-#' @param x, y vectors
+#' @param x,y vectors
 #'
 #' @returns TRUE or FALSE
 #' @export
@@ -396,4 +396,38 @@ ensure_suffix <- function(x, suffix, sep = "_") {
   has_suffix <- stringr::str_detect(x, pattern = pattern)
   x[!has_suffix] <- paste0(x[!has_suffix], sep, suffix)
   return(x)
+}
+
+
+#' Scalar `if`/`else` That Returns Any Object
+#'
+#' `ifelse1()` returns `yes` if `test` is `TRUE` and `no` if `test` is `FALSE`. It is a compact,
+#' single-condition alternative to [ifelse()] and [dplyr::if_else()] for choosing between two
+#' values. Unlike those functions, it is not vectorized, and `yes` and `no` are returned unchanged,
+#' so they can be any R object: vectors of any length, lists, functions, symbols, or `NULL`.
+#'
+#' @param test A single `TRUE` or `FALSE`. Anything else (including `NA`) is an error.
+#' @param yes Object to return when `test` is `TRUE`.
+#' @param no Object to return when `test` is `FALSE`.
+#'
+#' @returns `yes` or `no`, unchanged.
+#' @export
+#'
+#' @examples
+#' ifelse1(TRUE, "Fall", "Spring")
+#'
+#' # yes and no can be any object, e.g. functions
+#' read_fn <- ifelse1(FALSE, readRDS, utils::read.csv)
+#' identical(read_fn, utils::read.csv)
+#'
+#' # only the chosen branch is evaluated
+#' ifelse1(FALSE, stop("never evaluated"), "no")
+ifelse1 <- function(test, yes, no) {
+  assert_flag(test)
+
+  if(test %is% TRUE) {
+    return(yes)
+  } else {
+    return(no)
+  }
 }

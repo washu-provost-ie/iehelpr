@@ -131,9 +131,12 @@ sis_peek_htv <- function() {
 #' include a valid 2-digit or 4-digit year.
 #' @param is_2000 Should all dates be assumed to start with "20"? If `FALSE`, then all inputs
 #' will need to include 4-digit years
+#' @param to_sis For `extract_term()`, `TRUE` or `FALSE` - should terms use SIS codes ("FL", "SP", "SU")
+#' instead of "Fall", "Spring" and "Summer"? `FALSE` by default.
 #'
 #' @returns For `extract_year()`, an integer vector of 4-digit years. For `extract_term()` a
-#' character vector with only the values "Fall", "Spring" and "Summer"
+#' character vector with only the values "Fall", "Spring" and "Summer" (or "FL", "SP" and "SU" when
+#' `to_sis` is `TRUE`)
 #' @name sem_extract
 NULL
 
@@ -255,23 +258,23 @@ programs_harmonize <- function(x) {
     is_update <- stringr::str_detect(x, pattern = delete_prefix)
 
     x[is_update] <- x[is_update] |>
-      str_remove(pattern = delete_prefix) |>
+      stringr::str_remove(pattern = delete_prefix) |>
       paste0(suffix)
 
     return(x)
   }
 
   x <- x |>
-    str_to_title() |>
+    stringr::str_to_title() |>
     format_prog(delete_prefix = "2nd Major In", suffix = " Second Major") |>
     format_prog(delete_prefix = "Second Major In", suffix = " Second Major") |>
     format_prog(delete_prefix = "A\\.b\\. Major In", suffix = ", A.B.") |>
-    format_prog(delete_prefix = "B\\.f\\.a\\. Major In", suffix = ", B.F.A") |>
+    format_prog(delete_prefix = "B\\.f\\.a\\. Major In", suffix = ", B.F.A.") |>
     format_prog(delete_prefix = "B\\.s\\. In", suffix = ", B.S.") |>
-    format_prog(delete_prefix = "B\\.s\\.b\\.a\\. Major In", suffix = " Second Major") |>
+    format_prog(delete_prefix = "B\\.s\\.b\\.a\\. Major In", suffix = " B.S.B.A.") |>
     format_prog(delete_prefix = "B\\.s\\. Major In", suffix = ", B.S.") |>
     stringr::str_replace(pattern = "Bjc", replacement = "BJC") |>
-    replace_values("B.s. Undeclared Major" ~ "Undeclared Major, B.S.")
+    dplyr::replace_values("B.s. Undeclared Major" ~ "Undeclared Major, B.S.")
 
   return(x)
 }
@@ -407,7 +410,7 @@ sems_expand_sis <- function(..., include_summer = FALSE) {
 filter_sems <- function(x, ..., to_sis = FALSE, include_summer = FALSE, sem_col = waiver()) {
   sem_col <- rlang::enquo(sem_col)
 
-  if(quo_is_waiver(sem_col)) sem_col <- ifelse(to_sis, rlang::expr(DispSem), rlang::expr(StandardAcademicPeriod))
+  if(quo_is_waiver(sem_col)) sem_col <- ifelse1(to_sis, rlang::expr(DispSem), rlang::expr(StandardAcademicPeriod))
   else sem_col <- rlang::sym(rlang::get_expr(sem_col))
 
   sems <- sems_expand(..., to_sis = to_sis, include_summer = include_summer)
@@ -577,37 +580,37 @@ dw_tbl_student <- function(pkg, conn = conn_dw) {
 #' @rdname dw_tbl_student
 #' @export
 dw_tbl_student_AcademicRecord <- function(conn = conn_dw) {
-  dw_tbl_student("cvAcademicRecord")
+  dw_tbl_student("cvAcademicRecord", conn = conn)
 }
 
 #' @rdname dw_tbl_student
 #' @export
 dw_tbl_student_AcademicPeriodRecord <- function(conn = conn_dw) {
-  dw_tbl_student("cvAcademicPeriodRecord")
+  dw_tbl_student("cvAcademicPeriodRecord", conn = conn)
 }
 
 #' @rdname dw_tbl_student
 #' @export
 dw_tbl_student_CourseSectionDefinition <- function(conn = conn_dw) {
-  dw_tbl_student("cvCourseSectionDefinition")
+  dw_tbl_student("cvCourseSectionDefinition", conn = conn)
 }
 
 #' @rdname dw_tbl_student
 #' @export
 dw_tbl_student_ProgramOfStudyDefinition <- function(conn = conn_dw) {
-  dw_tbl_student("cvProgramOfStudyDefinition")
+  dw_tbl_student("cvProgramOfStudyDefinition", conn = conn)
 }
 
 #' @rdname dw_tbl_student
 #' @export
 dw_tbl_student_RegistrationRecord <- function(conn = conn_dw) {
-  dw_tbl_student("cvRegistrationRecord")
+  dw_tbl_student("cvRegistrationRecord", conn = conn)
 }
 
 #' @rdname dw_tbl_student
 #' @export
 dw_tbl_student_WaitlistUtilization <- function(conn = conn_dw) {
-  dw_tbl_student("cvWaitlistUtilization")
+  dw_tbl_student("cvWaitlistUtilization", conn = conn)
 }
 
 
@@ -644,35 +647,35 @@ sis_tbl_htv <- function(table, conn = conn_sis) {
 
 #' @rdname sis_tbl_htv
 #' @export
-sis_tbl_degree <- function(conn = conn_sis) {sis_tbl_htv("degree_info", conn = conn_sis)}
+sis_tbl_degree <- function(conn = conn_sis) {sis_tbl_htv("degree_info", conn = conn)}
 
 #' @rdname sis_tbl_htv
 #' @export
-sis_tbl_aa <- function(conn = conn_sis) {sis_tbl_htv("htv_academic_action", conn = conn_sis)}
+sis_tbl_aa <- function(conn = conn_sis) {sis_tbl_htv("htv_academic_action", conn = conn)}
 
 #' @rdname sis_tbl_htv
 #' @export
-sis_tbl_milestones <- function(conn = conn_sis) {sis_tbl_htv("milestones", conn = conn_sis)}
+sis_tbl_milestones <- function(conn = conn_sis) {sis_tbl_htv("milestones", conn = conn)}
 
 #' @rdname sis_tbl_htv
 #' @export
-sis_tbl_progHist <- function(conn = conn_sis) {sis_tbl_htv("student_prog_hist", conn = conn_sis)}
+sis_tbl_progHist <- function(conn = conn_sis) {sis_tbl_htv("student_prog_hist", conn = conn)}
 
 #' @rdname sis_tbl_htv
 #' @export
-sis_tbl_divHist <- function(conn = conn_sis) {sis_tbl_htv("stdt_div_hist", conn = conn_sis)}
+sis_tbl_divHist <- function(conn = conn_sis) {sis_tbl_htv("stdt_div_hist", conn = conn)}
 
 #' @rdname sis_tbl_htv
 #' @export
-sis_tbl_demos <- function(conn = conn_sis) {sis_tbl_htv("stdt_demographics", conn = conn_sis)}
+sis_tbl_demos <- function(conn = conn_sis) {sis_tbl_htv("stdt_demographics", conn = conn)}
 
 #' @rdname sis_tbl_htv
 #' @export
-sis_tbl_scores <- function(conn = conn_sis) {sis_tbl_htv("htv_scores", conn = conn_sis)}
+sis_tbl_scores <- function(conn = conn_sis) {sis_tbl_htv("htv_scores", conn = conn)}
 
 #' @rdname sis_tbl_htv
 #' @export
-sis_tbl_courseRecord <- function(conn = conn_sis) {sis_tbl_htv("htv_stdt_course_rec", conn = conn_sis)}
+sis_tbl_courseRecord <- function(conn = conn_sis) {sis_tbl_htv("htv_stdt_course_rec", conn = conn)}
 
 
 #' Database Helpers
@@ -754,7 +757,7 @@ fetch_grs <- function(year = waiver(), is_rds = TRUE) {
   data_dir <- file_path(grs_dir, sem_dir)
   if(is_rds) data_dir <- file_path(data_dir, "rds Versions")
 
-  read_fn <- ifelse(is_rds, readRDS, readr::read_csv)
+  read_fn <- ifelse1(is_rds, readRDS, readr::read_csv)
 
   path <- hook_path("\\d\\d\\d\\d\\.", dir_path = data_dir)
   read_fn(path)
@@ -827,9 +830,12 @@ fetch_programInfo_workday <- function() {
 #'
 #' * `fetch_progHist_sis()` pulls in a transformed version of "htv_student_prog_hist"
 #' * `fetch_degrees_sis()` pulls in a transformed version of "htv_degree_info"
+#' * `fetch_progHist_dw()` pulls the warehouse census table "vProgramOfStudyRecord" (see [dw_tbl_census()]),
+#'   with the most-used columns first
 #'
 #' @param sems semesters to include. Can include consecutive semesters with ":" syntax
 #' @param add_program_info TRUE or FALSE - should supplementary program info columns be added?
+#' @inheritParams dw_tbl_census
 #'
 #' @returns A tibble
 #' @name fetch_sis
@@ -854,11 +860,11 @@ fetch_progHist_sis <- function(sems = f13:sp25, add_program_info = TRUE) {
 #' @export
 fetch_progHist_dw <- function(sems = "Fall 2025", weeks = 10, conn = conn_dw) {
   dw_tbl_census_ProgramOfStudyRecord(sems = {{sems}}, weeks = weeks, conn = conn) |>
-    select(StudentID, StandardAcademicPeriod, SnapshotCode, ProgramOfStudyCode, ProgramOfStudy,
+    dplyr::select(StudentID, StandardAcademicPeriod, SnapshotCode, ProgramOfStudyCode, ProgramOfStudy,
            ReportingRecordFlag, PrimaryProgramOfStudyFlag, AcademicRecordAcademicLevel, EducationalTaxonomyCodeID,
            EducationalTaxonomyCode, ProgramOfStudyOwningSchool, ProgramOfStudyCoordinatingAcademicUnit,
            ProgramOfStudyType, CIPCode, everything()) |>
-    collect()
+    dplyr::collect()
 }
 
 #' @rdname fetch_sis
@@ -873,11 +879,11 @@ fetch_degrees_sis <- function(sems = f13:su25, add_program_info = TRUE) {
     prog_info <- fetch_programInfo_sis()
     degrees <- degrees |>
       # I will pick up ProgName from the join
-      select(-ProgName) |>
-      left_join(prog_info, by = "ProgCode") |>
-      select(StudentID, StandardAcademicPeriod, SortSem, ProgCode, ProgName, Program_of_Study_Code.dw:CIP2000,
+      dplyr::select(-ProgName) |>
+      dplyr::left_join(prog_info, by = "ProgCode") |>
+      dplyr::select(StudentID, StandardAcademicPeriod, SortSem, ProgCode, ProgName, Program_of_Study_Code.dw:CIP2000,
              everything())|>
-      arrange(StudentID, StandardAcademicPeriod, ProgCode)
+      dplyr::arrange(StudentID, StandardAcademicPeriod, ProgCode)
   }
 
   return(degrees)

@@ -6,7 +6,7 @@ iehelpr is not hosted on the official repository for R packages (CRAN), and must
 
     library(remotes)
 
-Once remotes is installed, iestylr can be pulled with the following functions:
+Once remotes is installed, iehelpr can be pulled with the following functions:
 
     remotes::install_github('washu-provost-ie/iehelpr')
 

@@ -49,6 +49,8 @@ get_values_string <- function(x, n_values = 4) {
 #' for columns with a number of distinct values less than or equal to this number. The `levels` value will be `NA`
 #' for columns in `x` that have more distinct values than this.
 #' @param n_values an integer, the number of values to display in the `values` column.
+#' @param data_name For `inspect()`, the name used for the viewer tab, which is titled `"<data_name>_inspect"`.
+#' Defaults to the expression passed as `x`.
 #'
 #' @returns A data frame - a summary of `x` in which every row describes a column of `x`
 #' @export

@@ -7,14 +7,15 @@
 file_add(path, open = TRUE, template_path = NULL)
 }
 \arguments{
-\item{path}{a string - path of the new file or directory to create}
+\item{path}{a string - path of the new file to create}
 
 \item{open}{A logical flag - should the created file automatically be opened for editing?}
 
 \item{template_path}{a string - path to a template file to copy when creating the new file.
 If \code{NULL} (the default), the new file will be empty.}
-
-\item{setwd}{a logical flag - should the working directory be changed to the newly created directory?}
+}
+\value{
+\code{TRUE} once the file is created; an error if \code{path} already exists.
 }
 \description{
 \code{file_add()} is a wrapper for \code{file.create()} that throws an error if the file already exists,

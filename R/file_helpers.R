@@ -241,7 +241,7 @@ write_raw <- function(x, file, na = "", ...) {
 write_cleaned <- function(x, file, na = "", ...) {
   dir_path <- file_path(get_path_analysis_root(), "03 Cleaned Data")
 
-  file <- stringr::str_remove(file, pattern = "\\.csv$|\\.xlsx$\\.[Rd][Dd][Ss]$")
+  file <- stringr::str_remove(file, pattern = "\\.csv$|\\.xlsx$|\\.[Rr][Dd][Ss]$")
   if(!stringr::str_detect(file, pattern = "[Cc]lean")) file <- paste0("cleaned_", file)
 
   csv_file <- glue::glue("{file}.csv")
@@ -258,9 +258,10 @@ write_cleaned <- function(x, file, na = "", ...) {
 #' `file_extension()` extracts the file extension (including the leading ".") from a filename, and
 #' `file_basename()` removes the extension
 #'
-#' @param x A filename or vector of filenames
+#' @param file A filename or vector of filenames
 #'
-#' @returns A string - the requested piece of `filename`
+#' @returns A character vector the same length as `file` - the requested piece of each filename.
+#' `file_extension()` returns `NA` for filenames with no extension.
 #' @export
 file_extension <- function(file) {
   stringr::str_extract(file, pattern = "\\.\\w+$")
@@ -357,6 +358,9 @@ edit_template <- function(template_name) {
 #' @param template optional, the name of a template that the new file should copy. Must
 #' be a pattern that uniquely matches one template name
 #' @param open TRUE or FALSE - should the new script be opened in R Studio?
+#' @param name For `add_script_cleaning()` and `add_script_analysis()`, the name of the new script.
+#' ".Rmd" is added if missing. `add_script_cleaning()` also adds a "cleaning_" prefix unless `name` already
+#' starts with "clean". The script is created in "02 Cleaning Scripts" or "04 Analysis/Analysis Scripts".
 #'
 #' @export
 add_script <- function(path, template = NULL, open = TRUE) {
@@ -527,12 +531,12 @@ file_open <- function(path) {
 #' by default opens the new file for editing, and optionally can use a template rather than creating
 #' an empty file.
 #'
-#' @param path a string - path of the new file or directory to create
+#' @param path a string - path of the new file to create
 #' @param open A logical flag - should the created file automatically be opened for editing?
 #' @param template_path a string - path to a template file to copy when creating the new file.
 #' If `NULL` (the default), the new file will be empty.
-#' @param setwd a logical flag - should the working directory be changed to the newly created directory?
 #'
+#' @returns `TRUE` once the file is created; an error if `path` already exists.
 #' @export
 file_add <- function(path, open = TRUE, template_path = NULL) {
   if(file.exists(path)) {

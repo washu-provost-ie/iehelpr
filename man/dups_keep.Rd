@@ -25,11 +25,20 @@ dups_keep_most_complete(
 this Will often be a single column. It could also be a combination of multiple columns (e.g., c(StudentID, Semester)
 in cases where a student might appear multiple times overall but should only appear once per semester).}
 
-\item{order_by}{column name as a string or symbol. The column to use as the basis for filtering}
+\item{order_by}{<\code{\link[dplyr:dplyr_data_masking]{data-masking}}> For \code{dups_keep_min()} and \code{dups_keep_max()},
+the unquoted column (or expression) to use as the basis for filtering, e.g. \code{order_by = Date}. A quoted
+column name (e.g. \code{"Date"}) does not work.}
 
 \item{with_ties}{logical flag. Should all rows matching the min or max be kept? If \code{TRUE} (the default),
 duplicate records may remain if multiple rows match the min/max. If \code{FALSE}, only a single row will be kept for
-each combination of \code{id_col}}
+each combination of \code{id_cols}}
+
+\item{cols}{<\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> For \code{dups_keep_most_complete()}, the columns on which
+completeness (the share of non-\code{NA} values) is measured. All columns by default.}
+}
+\value{
+A tibble with the same columns as \code{.data}, keeping only the selected row(s) for each combination of
+\code{id_cols}. Rows are grouped by \code{id_cols} in order of first appearance, so the original row order is not kept.
 }
 \description{
 These facilitate removing unwanted duplicate records. In cases where an individual should only have one data

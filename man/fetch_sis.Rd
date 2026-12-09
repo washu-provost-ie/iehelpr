@@ -17,6 +17,11 @@ fetch_degrees_sis(sems = f13:su25, add_program_info = TRUE)
 \item{sems}{semesters to include. Can include consecutive semesters with ":" syntax}
 
 \item{add_program_info}{TRUE or FALSE - should supplementary program info columns be added?}
+
+\item{weeks}{character or numeric vector giving the weeks to include. Can include only 0, 4, or 10
+(or string variants such as "0", "4", "10" or "00", "04", "10").}
+
+\item{conn}{a database connection to the the data warehouse (called \code{conn_dw} by default)}
 }
 \value{
 A tibble
@@ -31,5 +36,7 @@ frequencey of use, and perform other data manipulation to output data that is re
 \itemize{
 \item \code{fetch_progHist_sis()} pulls in a transformed version of "htv_student_prog_hist"
 \item \code{fetch_degrees_sis()} pulls in a transformed version of "htv_degree_info"
+\item \code{fetch_progHist_dw()} pulls the warehouse census table "vProgramOfStudyRecord" (see \code{\link[=dw_tbl_census]{dw_tbl_census()}}),
+with the most-used columns first
 }
 }

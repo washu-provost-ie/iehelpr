@@ -10,10 +10,11 @@ file_extension(file)
 file_basename(file)
 }
 \arguments{
-\item{x}{A filename or vector of filenames}
+\item{file}{A filename or vector of filenames}
 }
 \value{
-A string - the requested piece of \code{filename}
+A character vector the same length as \code{file} - the requested piece of each filename.
+\code{file_extension()} returns \code{NA} for filenames with no extension.
 }
 \description{
 \code{file_extension()} extracts the file extension (including the leading ".") from a filename, and

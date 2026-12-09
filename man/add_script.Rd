@@ -19,6 +19,10 @@ add_script_analysis(name)
 be a pattern that uniquely matches one template name}
 
 \item{open}{TRUE or FALSE - should the new script be opened in R Studio?}
+
+\item{name}{For \code{add_script_cleaning()} and \code{add_script_analysis()}, the name of the new script.
+".Rmd" is added if missing. \code{add_script_cleaning()} also adds a "cleaning_" prefix unless \code{name} already
+starts with "clean". The script is created in "02 Cleaning Scripts" or "04 Analysis/Analysis Scripts".}
 }
 \description{
 \code{add_script()} creates a file (like\code{\link[=file.create]{file.create()}}), but it also enables the new file to be created from a template.

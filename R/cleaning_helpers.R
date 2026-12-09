@@ -136,6 +136,8 @@ str_replace_multi <- function(string, ...) {
 #'
 #' @inheritParams dplyr::left_join
 #' @inheritParams dplyr::relocate
+#' @param join_fn For `join2()`, the dplyr join function to use, e.g. [dplyr::left_join()] (the default) or
+#' [dplyr::inner_join()]. `left_join2()` and `inner_join2()` set this for you.
 #'
 #' @returns A tibble
 #' @export
@@ -153,7 +155,7 @@ join2 <- function(x, y, by = NULL, .before = NULL, .after = NULL, copy = FALSE, 
 #' @rdname join2
 #' @export
 left_join2 <- function(x, y, by = NULL, .before = NULL, .after = NULL, copy = FALSE, suffix = c(".x", ".y"),
-                       ..., keep = NULL, join_fn = dplyr::left_join) {
+                       ..., keep = NULL) {
   join2(x, y, by = {{by}}, .before = {{.before}}, .after = {{.after}}, copy = copy, suffix = suffix,
         ..., keep = keep, join_fn = dplyr::left_join)
 }
@@ -161,7 +163,7 @@ left_join2 <- function(x, y, by = NULL, .before = NULL, .after = NULL, copy = FA
 #' @rdname join2
 #' @export
 inner_join2 <- function(x, y, by = NULL, .before = NULL, .after = NULL, copy = FALSE, suffix = c(".x", ".y"),
-                       ..., keep = NULL, join_fn = dplyr::left_join) {
+                       ..., keep = NULL) {
   join2(x, y, by = {{by}}, .before = {{.before}}, .after = {{.after}}, copy = copy, suffix = suffix,
         ..., keep = keep, join_fn = dplyr::inner_join)
 }
@@ -175,7 +177,8 @@ inner_join2 <- function(x, y, by = NULL, .before = NULL, .after = NULL, copy = F
 #'
 #' @inheritParams dplyr::mutate
 #'
-#' @returns
+#' @returns A tibble: `.data` with the new or modified columns. The result is always ungrouped, even if `.data`
+#' was grouped.
 #' @export
 mutate_rowwise <- function(.data, ..., .keep = c("all", "used", "unused", "none"), .before = NULL, .after = NULL) {
   out <- .data |>
@@ -214,8 +217,8 @@ compute_completion_rowwise <- function(.data, .cols = everything(), .before = NU
       .before = {{.before}},
       .after = {{.after}}
     ) |>
-    mutate(.ncols = .ncols, .before = .missing_count) |>
-    mutate(.completion_prop = round(1 - (.missing_count / .ncols), digits = 2), .after = .missing_count)
+    dplyr::mutate(.ncols = .ncols, .before = .missing_count) |>
+    dplyr::mutate(.completion_prop = round(1 - (.missing_count / .ncols), digits = 2), .after = .missing_count)
 
   return(out)
 }

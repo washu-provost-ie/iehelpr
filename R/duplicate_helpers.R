@@ -7,14 +7,27 @@
 #' the viewer rather than returning it. `dups_ids()` returns all duplicate values - a vector of all unique
 #' duplicate values if there is a single id column, and a data frame of all unique duplicate combinations if
 #' there are multiple id columns. `dups_rows()` returns a vector of all rows that contain a duplicate.
-#' `assert_no_duplicates()` immediatesly throws an error if any duplicates are detected.
+#' `assert_no_dups()` immediately throws an error if any duplicates are detected.
 #'
 #' See [dups_keep] for functions that facilitate removing duplicate rows
 #'
 #' @param .data A tibble or data frame
 #' @param ... tidyselect syntax specifying the "id columns" on which to search for duplicate combinations.
 #' If nothing specified, the functions will be default search for duplicates in "StudentID"
-#' @param data_name name of `.data` to use in error messages
+#' @param .show_cols <[`tidy-select`][dplyr::dplyr_tidy_select]> For `dups_inspect()`, the columns of `.data`
+#' to show in the viewer. All columns by default. The id columns in `...` must be among them.
+#' @param data_name name of `.data` to use in messages. For `dups_inspect()`, the viewer tab is titled
+#' `"<data_name>_dups"`.
+#'
+#' @returns
+#' * `dups_get()`: a tibble of every row whose id values are duplicated, with columns `.row` (the original
+#'   row number), the id columns, `dupe_count`, then the remaining columns, sorted by the id columns.
+#' * `dups_inspect()`: `NULL`, invisibly. Called for its side effect of opening the viewer (only when R is
+#'   interactive).
+#' * `dups_ids()`: a tibble with one row per duplicated id value (or combination of values), and only the
+#'   id columns.
+#' * `dups_rows()`: a sorted numeric vector of the row numbers that contain a duplicate.
+#' * `assert_no_dups()`: `TRUE` if there are no duplicates; otherwise an error is thrown.
 #'
 #' @name dups_helpers
 NULL
@@ -42,9 +55,11 @@ dups_get <- function(.data, ...) {
   return(out)
 }
 
-#' @rdname dups_ids
+#' @rdname dups_helpers
 #' @export
 dups_inspect <- function(.data, ..., .show_cols = everything(), data_name = rlang::caller_arg(.data)) {
+  .show_cols <- rlang::enquo(.show_cols)
+
   if(interactive()) {
     out_name <- glue::glue("{data_name}_dups")
 
@@ -117,12 +132,17 @@ assert_no_dups <- function(.data, ..., data_name = rlang::caller_arg(.data)) {
 #' @param id_cols tidyselect. The combination of columns used to identify duplicate records. "StudentID" by default,
 #' this Will often be a single column. It could also be a combination of multiple columns (e.g., c(StudentID, Semester)
 #' in cases where a student might appear multiple times overall but should only appear once per semester).
-#' @param order_by column name as a string or symbol. The column to use as the basis for filtering
+#' @param order_by <[`data-masking`][dplyr::dplyr_data_masking]> For `dups_keep_min()` and `dups_keep_max()`,
+#' the unquoted column (or expression) to use as the basis for filtering, e.g. `order_by = Date`. A quoted
+#' column name (e.g. `"Date"`) does not work.
+#' @param cols <[`tidy-select`][dplyr::dplyr_tidy_select]> For `dups_keep_most_complete()`, the columns on which
+#' completeness (the share of non-`NA` values) is measured. All columns by default.
 #' @param with_ties logical flag. Should all rows matching the min or max be kept? If `TRUE` (the default),
 #' duplicate records may remain if multiple rows match the min/max. If `FALSE`, only a single row will be kept for
-#' each combination of `id_col`
+#' each combination of `id_cols`
 #'
-#' @returns
+#' @returns A tibble with the same columns as `.data`, keeping only the selected row(s) for each combination of
+#' `id_cols`. Rows are grouped by `id_cols` in order of first appearance, so the original row order is not kept.
 #' @name dups_keep
 NULL
 
@@ -144,7 +164,7 @@ dups_keep_most_complete <- function(.data, id_cols = "StudentID", cols = everyth
   out <- .data |>
     compute_completion_rowwise(.cols = {{cols}}) |>
     dups_keep_max(order_by = .completion_prop, id_cols = {{id_cols}}, with_ties = with_ties) |>
-    select(-c(.ncols:.completion_prop))
+    dplyr::select(-c(.ncols:.completion_prop))
 
   return(out)
 }

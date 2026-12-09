@@ -3,12 +3,20 @@
 \name{dups_helpers}
 \alias{dups_helpers}
 \alias{dups_get}
+\alias{dups_inspect}
 \alias{dups_ids}
 \alias{dups_rows}
 \alias{assert_no_dups}
 \title{Detect Duplicate Rows}
 \usage{
 dups_get(.data, ...)
+
+dups_inspect(
+  .data,
+  ...,
+  .show_cols = everything(),
+  data_name = rlang::caller_arg(.data)
+)
 
 dups_ids(.data, ...)
 
@@ -22,7 +30,23 @@ assert_no_dups(.data, ..., data_name = rlang::caller_arg(.data))
 \item{...}{tidyselect syntax specifying the "id columns" on which to search for duplicate combinations.
 If nothing specified, the functions will be default search for duplicates in "StudentID"}
 
-\item{data_name}{name of \code{.data} to use in error messages}
+\item{.show_cols}{<\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> For \code{dups_inspect()}, the columns of \code{.data}
+to show in the viewer. All columns by default. The id columns in \code{...} must be among them.}
+
+\item{data_name}{name of \code{.data} to use in messages. For \code{dups_inspect()}, the viewer tab is titled
+\code{"<data_name>_dups"}.}
+}
+\value{
+\itemize{
+\item \code{dups_get()}: a tibble of every row whose id values are duplicated, with columns \code{.row} (the original
+row number), the id columns, \code{dupe_count}, then the remaining columns, sorted by the id columns.
+\item \code{dups_inspect()}: \code{NULL}, invisibly. Called for its side effect of opening the viewer (only when R is
+interactive).
+\item \code{dups_ids()}: a tibble with one row per duplicated id value (or combination of values), and only the
+id columns.
+\item \code{dups_rows()}: a sorted numeric vector of the row numbers that contain a duplicate.
+\item \code{assert_no_dups()}: \code{TRUE} if there are no duplicates; otherwise an error is thrown.
+}
 }
 \description{
 Given a tibble and selection of columns, these functions detect "duplicate ids" (duplicate values of an
@@ -32,7 +56,7 @@ sorting. \code{dups_inspect()} is a wrapper for \code{dups_get()} that automatic
 the viewer rather than returning it. \code{dups_ids()} returns all duplicate values - a vector of all unique
 duplicate values if there is a single id column, and a data frame of all unique duplicate combinations if
 there are multiple id columns. \code{dups_rows()} returns a vector of all rows that contain a duplicate.
-\code{assert_no_duplicates()} immediatesly throws an error if any duplicates are detected.
+\code{assert_no_dups()} immediately throws an error if any duplicates are detected.
 }
 \details{
 See \link{dups_keep} for functions that facilitate removing duplicate rows

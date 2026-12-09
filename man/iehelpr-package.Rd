@@ -4,24 +4,24 @@
 \name{iehelpr-package}
 \alias{iehelpr}
 \alias{iehelpr-package}
-\title{iehelpr: What the Package Does (One Line, Title Case)}
+\title{iehelpr: Toolkit for WashU Institutional Effectiveness}
 \description{
-What the package does (one paragraph).
+Includes functions that facilitate common data tasks. Some of these are general-purpose tools useful for all data work, and some are specific to accessing and using WashU data sources commonly used in IE work.
 }
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/cahillmj/iehelpr}
-  \item Report bugs at \url{https://github.com/cahillmj/iehelpr/issues}
+  \item \url{https://github.com/washu-provost-ie/iehelpr}
+  \item Report bugs at \url{https://github.com/washu-provost-ie/iehelpr/issues}
 }
 
 }
 \author{
-\strong{Maintainer}: First Last \email{first.last@example.com}
+\strong{Maintainer}: Mike Cahill \email{cahillmj@wustl.edu}
 
 Authors:
 \itemize{
-  \item First Last \email{first.last@example.com}
+  \item Mike Cahill \email{cahillmj@wustl.edu}
 }
 
 }

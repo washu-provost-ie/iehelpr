@@ -26,6 +26,9 @@ for columns with a number of distinct values less than or equal to this number. 
 for columns in \code{x} that have more distinct values than this.}
 
 \item{n_values}{an integer, the number of values to display in the \code{values} column.}
+
+\item{data_name}{For \code{inspect()}, the name used for the viewer tab, which is titled \code{"<data_name>_inspect"}.
+Defaults to the expression passed as \code{x}.}
 }
 \value{
 A data frame - a summary of \code{x} in which every row describes a column of \code{x}

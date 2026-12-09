@@ -4,6 +4,7 @@
 \alias{assert_scalar}
 \alias{assert_scalarish}
 \alias{assert_scalar_character}
+\alias{assert_flag}
 \title{Assert Scalar Types}
 \usage{
 assert_scalar(x, x_arg = rlang::caller_arg(x))
@@ -11,6 +12,8 @@ assert_scalar(x, x_arg = rlang::caller_arg(x))
 assert_scalarish(x, x_arg = rlang::caller_arg(x))
 
 assert_scalar_character(x, x_arg = rlang::caller_arg(x))
+
+assert_flag(x, x_arg = rlang::caller_arg(x))
 }
 \arguments{
 \item{x}{An object}
@@ -21,5 +24,11 @@ assert_scalar_character(x, x_arg = rlang::caller_arg(x))
 returns TRUE or throws an error
 }
 \description{
-Assert Scalar Types
+Throw an error unless \code{x} is a scalar of the expected kind:
+\itemize{
+\item \code{assert_scalar()} - \code{x} has length 1
+\item \code{assert_scalarish()} - \code{x} has length 1 or is a single formula (see \code{\link[=is_scalarish]{is_scalarish()}})
+\item \code{assert_scalar_character()} - \code{x} is a single string
+\item \code{assert_flag()} - \code{x} is a single \code{TRUE} or \code{FALSE} (not \code{NA})
+}
 }

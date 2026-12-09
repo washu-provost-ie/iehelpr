@@ -2,13 +2,32 @@
 % Please edit documentation in R/assert_helpers.R
 \name{assert_helpers}
 \alias{assert_helpers}
+\alias{assert_identical}
+\alias{assert_equal}
+\alias{assert_true}
+\alias{assert_false}
+\alias{assert_nonnull}
 \title{Common Assert Helpers}
+\usage{
+assert_identical(x, target)
+
+assert_equal(x, target)
+
+assert_true(x, x_arg = rlang::caller_arg(x))
+
+assert_false(x, x_arg = rlang::caller_arg(x))
+
+assert_nonnull(x, x_arg = rlang::caller_arg(x))
+}
 \arguments{
 \item{x}{An r object}
 
 \item{target}{An r object to compare \code{x} against}
 
 \item{x_arg}{the name of \code{x} to use in error messages}
+}
+\value{
+\code{TRUE} if the check passes; otherwise an error is thrown.
 }
 \description{
 Assert helpers for common checks
