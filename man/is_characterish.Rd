@@ -2,9 +2,12 @@
 % Please edit documentation in R/misc.R
 \name{is_characterish}
 \alias{is_characterish}
-\title{Is an object characterish?}
+\alias{is_integerish2}
+\title{Is an object characterish or integerish?}
 \usage{
 is_characterish(x)
+
+is_integerish2(x)
 }
 \arguments{
 \item{x}{A vector}
@@ -13,5 +16,9 @@ is_characterish(x)
 TRUE or FALSE
 }
 \description{
-Is an object either character or factor?
+\code{is_characterish()} tests whether its input is either character or factor. \code{is_integerish2()}
+tests whether its input is either an integer or a double that could be represented as an
+integer (i.e., a whole number). Unlike \code{\link[rlang:is_integerish]{rlang::is_integerish()}}, \code{is_integerish2()} returns
+\code{FALSE} for factors and dates (\code{Date} objects; see \code{\link[lubridate:is.Date]{lubridate::is.Date()}}). Other classed numbers, such
+as date-times (\code{POSIXct}) and \code{difftime}s, are not excluded, so they count if they hold whole numbers.
 }

@@ -19,7 +19,7 @@ Imports:
     cli,
     DBI,
     dbplyr,
-    dplyr,
+    dplyr (>= 1.2.0),
     ggplot2,
     glue,
     janitor,

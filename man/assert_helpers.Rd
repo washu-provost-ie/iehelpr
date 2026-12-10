@@ -7,6 +7,9 @@
 \alias{assert_true}
 \alias{assert_false}
 \alias{assert_nonnull}
+\alias{assert_named}
+\alias{assert_notempty}
+\alias{assert_indices_valid}
 \title{Common Assert Helpers}
 \usage{
 assert_identical(x, target)
@@ -18,13 +21,29 @@ assert_true(x, x_arg = rlang::caller_arg(x))
 assert_false(x, x_arg = rlang::caller_arg(x))
 
 assert_nonnull(x, x_arg = rlang::caller_arg(x))
+
+assert_named(x, x_arg = rlang::caller_arg(x))
+
+assert_notempty(x, x_arg = rlang::caller_arg(x))
+
+assert_indices_valid(
+  idx,
+  target,
+  idx_arg = rlang::caller_arg(idx),
+  target_arg = rlang::caller_arg(target)
+)
 }
 \arguments{
 \item{x}{An r object}
 
-\item{target}{An r object to compare \code{x} against}
+\item{target}{For \code{assert_identical()} and \code{assert_equal()}, an r object to compare \code{x} against. For
+\code{assert_indices_valid()}, the object \code{idx} will be used on, such as a data frame, list, or vector.}
 
 \item{x_arg}{the name of \code{x} to use in error messages}
+
+\item{idx}{The index to check: whole numbers, a character vector of names, or a logical vector.}
+
+\item{idx_arg, target_arg}{the names of \code{idx} and \code{target} to use in error messages}
 }
 \value{
 \code{TRUE} if the check passes; otherwise an error is thrown.
@@ -37,5 +56,15 @@ Assert helpers for common checks
 \item \code{assert_true()} throws an error if an object is not TRUE
 \item \code{assert_false()} throws an error if an object is not FALSE
 \item \code{assert_nonnull()} throws an error if an object is NULL
+\item \code{assert_named()} throws an error if an object is not fully named (see \code{\link[rlang:is_named]{rlang::is_named()}}): it has no
+names, or any name is empty (\code{""}) or \code{NA}. An empty object counts as named only if it has a (zero-length)
+names attribute, so \code{list()} fails but \code{setNames(list(), character())} passes.
+\item \code{assert_notempty()} throws an error if an object has length 0 (see \code{\link[rlang:is_empty]{rlang::is_empty()}}), e.g. \code{NULL},
+\code{character(0)} or \code{list()}. A data frame's length is its number of columns, so a data frame with
+columns but no rows passes.
+\item \code{assert_indices_valid()} throws an error if \code{idx} can't be used to index \code{target} (see
+\code{\link[=are_indices_valid]{are_indices_valid()}}): names must all be in a fully named \code{target}, positions must be whole numbers
+from 1 to \code{length(target)}, and a logical \code{idx} must be the same length as \code{target}. It also errors if
+\code{target} is empty.
 }
 }

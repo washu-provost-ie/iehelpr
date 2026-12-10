@@ -2,19 +2,27 @@
 % Please edit documentation in R/misc.R
 \name{length_checks}
 \alias{length_checks}
+\alias{is_length}
 \alias{not_empty}
 \alias{is_scalar}
 \alias{is_multiple}
+\alias{are_lengths_equal}
 \title{Object Length Checks}
 \usage{
+is_length(x, len)
+
 not_empty(x)
 
 is_scalar(x)
 
 is_multiple(x)
+
+are_lengths_equal(x, y)
 }
 \arguments{
-\item{x}{An R object}
+\item{x, y}{R objects}
+
+\item{len}{the target length to check for}
 }
 \value{
 TRUE or FALSE
@@ -26,5 +34,7 @@ Convenience functions to check important length thresholds, complementing \code{
 \item \code{not_empty()} - is the length > 0
 \item \code{is_scalar()} - is the length exactly 1?
 \item \code{is_multiple()} - is the length > 1?
+\item \code{is_length()} - is the length equal to a specified target
+\item \code{are_lengths_equal()} - are two objects of equal length?
 }
 }

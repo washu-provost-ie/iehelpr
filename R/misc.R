@@ -28,20 +28,20 @@ equal <- function(x, y) {
 #' @export
 `%not%` <- \(x, y) !equal(x, y)
 
-
-
-#' Check Object Length
-#'
-#' Convenience function to check length (e.g., is_length(x, 2) vs identical(length(x), 2L)).
-#'
-#' @param x An r object
-#' @param len the target length to check for
-#'
-#' @returns TRUE or FALSE
+#' @rdname equal
 #' @export
-is_length <- function(x, len) {
-  identical(length(x), as.integer(len))
+`%is_in%` <- function(x, table) {
+  purrr::map_lgl(x, .f = \(el) {
+
+  })
+  x %in% table
 }
+
+l <- c("foo", "bar", "baz", "1")
+t <- list("foo", 1, "bar")
+
+l %is_in% t
+
 
 #' Object Length Checks
 #'
@@ -50,12 +50,21 @@ is_length <- function(x, len) {
 #' * `not_empty()` - is the length > 0
 #' * `is_scalar()` - is the length exactly 1?
 #' * `is_multiple()` - is the length > 1?
+#' * `is_length()` - is the length equal to a specified target
+#' * `are_lengths_equal()` - are two objects of equal length?
 #'
-#' @param x An R object
+#' @param x,y R objects
+#' @param len the target length to check for
 #'
 #' @returns TRUE or FALSE
 #' @name length_checks
 NULL
+
+#' @rdname length_checks
+#' @export
+is_length <- function(x, len) {
+  identical(length(x), as.integer(len))
+}
 
 #' @rdname length_checks
 #' @export
@@ -75,6 +84,93 @@ is_multiple <- function(x) {
   length(x) >= 2
 }
 
+#' @rdname length_checks
+#' @export
+are_lengths_equal <- function(x, y) {
+  identical(length(x), length(y))
+}
+
+
+#' Is an object characterish or integerish?
+#'
+#' `is_characterish()` tests whether its input is either character or factor. `is_integerish2()`
+#' tests whether its input is either an integer or a double that could be represented as an
+#' integer (i.e., a whole number). Unlike [rlang::is_integerish()], `is_integerish2()` returns
+#' `FALSE` for factors and dates (`Date` objects; see [lubridate::is.Date()]). Other classed numbers, such
+#' as date-times (`POSIXct`) and `difftime`s, are not excluded, so they count if they hold whole numbers.
+#'
+#' @param x A vector
+#'
+#' @returns TRUE or FALSE
+#' @export
+is_characterish  <- function(x) {
+  is.character(x) || is.factor(x)
+}
+
+#' @rdname is_characterish
+#' @export
+is_integerish2 <- function(x) {
+  if(is.factor(x) || lubridate::is.Date(x)) {
+    return(FALSE)
+  }
+
+  return(rlang::is_integerish(x))
+}
+
+
+#' Check Whether an Index Is Valid for an Object
+#'
+#' `are_indices_valid()` checks whether every element of `idx` can be used to index `target`. Returns `TRUE`
+#' if `idx` is one of:
+#' * a character vector in which all elements are names in `target`
+#' * a numeric vector in which all elements are positions in `target` (i.e., whole numbers in the range
+#' of 1:length(target))
+#' * a logical vector the same length as `target`
+#' Returns `FALSE` if none of those criteria for valid indices are met
+#'
+#' @param idx The index to check: whole numbers, a character vector of names, or a logical vector.
+#' @param target The object `idx` will be used on, such as a data frame, list, or vector. For a data frame,
+#'   positions, names, and the logical mask refer to columns.
+#'
+#' @returns A single `TRUE` or `FALSE`. Errors if `target` is empty (length 0, e.g. `NULL` or a data frame
+#'   with no columns)
+#' @export
+#'
+#' @examples
+#' df <- tibble::tibble(id = 1, name = "a", score = 2)
+#'
+#' are_indices_valid(c(1, 3), df)
+#' are_indices_valid(4, df)
+#'
+#' are_indices_valid(c("score", "id"), df)
+#' are_indices_valid(c("score", "nope"), df)
+#'
+#' # a logical index must have one value per column
+#' are_indices_valid(c(TRUE, FALSE, TRUE), df)
+#' are_indices_valid(TRUE, df)
+are_indices_valid <- function(idx, target) {
+  if(rlang::is_empty(target)) {
+    cli::cli_abort("{.arg target} is empty")
+  }
+
+  if(is_integerish2(idx)) {
+    return(all(idx %in% seq_along(target)))
+  }
+
+  if(is.character(idx)) {
+    if(!rlang::is_named(target)) {
+      return(FALSE)
+    }
+
+    return(all(idx %in% names(target)))
+  }
+
+  if(is.logical(idx)) {
+    return(are_lengths_equal(idx, target))
+  }
+
+  return(FALSE)
+}
 
 #' Is an Object Scalar or a Formula
 #'
@@ -349,19 +445,6 @@ clear_except <- function(...) {
 }
 
 
-#' Is an object characterish?
-#'
-#' Is an object either character or factor?
-#'
-#' @param x A vector
-#'
-#' @returns TRUE or FALSE
-#' @export
-is_characterish  <- function(x) {
-  is.character(x) | is.factor(x)
-}
-
-
 #' Ensure Elements have a Certain Prefix or Suffix
 #'
 #' Given a vector and prefix/suffix, these functions add the given prefix/suffix to any items
@@ -430,4 +513,83 @@ ifelse1 <- function(test, yes, no) {
   } else {
     return(no)
   }
+}
+
+#' Which Elements Are Exactly `TRUE` or `FALSE`
+#'
+#' Element-wise versions of [rlang::is_true()] and [rlang::is_false()]. `are_true()` tests whether each element
+#' of `x` is exactly `TRUE`, and `are_false()` whether each element is exactly `FALSE`. Unlike `x == TRUE`, they
+#' never return `NA`, and they work on lists as well as atomic vectors.
+#'
+#' An element counts only if it is identical to a single `TRUE` (or `FALSE`). So `NA`, `NULL`, numbers like `1`
+#' or `0`, strings like `"TRUE"`, factors, logical vectors of length 2 or more (in a list), and values with extra
+#' attributes all give `FALSE`.
+#'
+#' @param x A vector or list. For a data frame, each column is one element.
+#'
+#' @returns A logical vector the same length as `x`, with no `NA`s, keeping the names of `x`.
+#' @export
+#'
+#' @examples
+#' are_true(c(TRUE, FALSE, NA))
+#' are_false(c(TRUE, FALSE, NA))
+#'
+#' # lists: only a single TRUE/FALSE counts
+#' are_true(list(TRUE, 1, "TRUE", c(TRUE, TRUE), NULL))
+are_true <- function(x) {
+  out <- purrr::map_lgl(x, .f = rlang::is_true)
+  return(out)
+}
+
+#' @rdname are_true
+#' @export
+are_false <- function(x) {
+  out <- purrr::map_lgl(x, .f = rlang::is_false)
+  return(out)
+}
+
+
+#' Convert Between Column Positions and Names
+#'
+#' `i_to_nm()` returns the name at position `i` of `data`, and `nm_to_i()` returns the position(s) of the name
+#' `nm`. They are small helpers for moving between the two ways of referring to a column (or any named
+#' element). Each takes a single position or name; use [pos_select()] to work with several columns at once.
+#'
+#' @param i A single position: a whole number from 1 to the number of names in `data`.
+#' @param nm A single name (a string).
+#' @param data A data frame or named vector/list
+#'
+#' @returns `i_to_nm()` returns a string, `nm_to_i()` returns an integer vector - usually length 1 but could be
+#' longer if `nm` is the name of more than one element in `data` or length 0 if the name doesn't appear in `data`
+#' @export
+#'
+#' @examples
+#' df <- tibble::tibble(id = 1, name = "a", score = 2)
+#'
+#' i_to_nm(3, df)
+#' nm_to_i("score", df)
+#'
+#' # no match
+#' nm_to_i("nope", df)
+i_to_nm <- function(i, data) {
+  assert_named(data)
+  assert_scalar_integerish(i)
+
+  nms <- names(data)
+  n <- length(nms)
+  if(is.na(i) || i < 1 || i > n) {
+    cli::cli_abort("{.arg i} must be a whole number between 1 and {n} (the number of elements), not {.val {i}}.")
+  }
+
+  return(nms[i])
+}
+
+#' @rdname i_to_nm
+#' @export
+nm_to_i <- function(nm, data) {
+  assert_named(data)
+  assert_scalar_character(nm)
+
+  out <- which(names(data) == nm)
+  return(out)
 }
